@@ -1,0 +1,5 @@
+IndentWidth: 4
+AllowShortIfStatementsOnASingleLine: true
+AllowShortLoopsOnASingleLine: true
+ColumnLimit: 80
+BinPackParameters: OnePerLine
