@@ -3,8 +3,13 @@
 #include "pgmspace.h"
 #include "synth.h"
 
-const int SPEAKER_PIN_A = 11;
-const int SPEAKER_PIN_B = 3;
+#define SPEAKER_PIN_A 11
+#define SPEAKER_PIN_B 3
+
+#define BLUE 12
+#define RED 10
+#define YELLOW 8
+#define GREEN 9
 
 synth_t synth_from_audio_data() {
     lzw_slice_t data =
@@ -24,8 +29,6 @@ ISR(TIMER1_COMPA_vect) {
 void setupTimer1();
 void setupTimer2();
 
-void loop() {}
-
 void setup() {
     synth = synth_from_audio_data();
 
@@ -33,11 +36,30 @@ void setup() {
     pinMode(SPEAKER_PIN_A, OUTPUT);
     pinMode(SPEAKER_PIN_B, OUTPUT);
 
-    // Timer 1 will step through our audio samples at a speed of `sample_rate`.
-    // It will modify the OCR2A register. Timer 2 will generate the PWM signals
-    // using OCR2A.
+    pinMode(RED, OUTPUT);
+    pinMode(YELLOW, OUTPUT);
+    pinMode(GREEN, OUTPUT);
+    pinMode(BLUE, OUTPUT);
+
+    // Timer 1 will step through our audio samples at a speed of
+    // `sample_rate`. It will modify the OCR2A register. Timer 2 will
+    // generate the PWM signals using OCR2A.
     setupTimer1();
     setupTimer2();
+}
+
+int i = 0;
+int colors[] = {RED, YELLOW, GREEN, BLUE};
+
+void loop() {
+    for (uint8_t i = 0; i < 4; i++) {
+        digitalWrite(colors[i], LOW);
+    }
+
+    digitalWrite(colors[i], HIGH);
+    i = (i + 1) & 0b11;
+
+    delay(100);
 }
 
 void setupTimer1() {

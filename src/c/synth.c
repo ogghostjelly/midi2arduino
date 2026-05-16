@@ -26,14 +26,16 @@ bool synth_cont(synth_t *synth) {
     return synth->wait_time != 0 || lzw_iter_cont(&synth->it);
 }
 
-uint8_t generate_pwm(synth_t *synth, uint8_t key) {
-    uint16_t freq = pgm_read_word(&synth->frequency_table[key]);
-    uint32_t ph = (uint32_t)freq * synth->time * 255;
-    //  divide by `2**p2_sample_rate` and then `% 255`
-    uint8_t phase = (ph >> synth->p2_sample_rate) & 0xff;
-    uint8_t value = pgm_read_byte((void *)&synth->sin_table[phase]);
-    return value;
-}
+#define GENPWM(dest)                                                           \
+    do {                                                                       \
+        uint8_t key = synth->notes[synth->notes_idx++];                        \
+        if (synth->notes_idx == synth->notes_len) synth->notes_idx = 0;        \
+        uint16_t freq = pgm_read_word(&synth->frequency_table[key]);           \
+        uint32_t ph = (uint32_t)freq * synth->time * 255;                      \
+        /* divide by `2**p2_sample_rate` and then `% 255` */                   \
+        uint8_t phase = (ph >> synth->p2_sample_rate) & 0xff;                  \
+        dest = pgm_read_byte((void *)&synth->sin_table[phase]);                \
+    } while (0)
 
 uint16_t synth_next(synth_t *synth) {
     if (synth->wait_time == 0) {
@@ -54,13 +56,19 @@ uint16_t synth_next(synth_t *synth) {
     synth->wait_time--;
 
     if (synth->notes_len == 0) return 0;
-    uint16_t pwm_a = generate_pwm(synth, synth->notes[synth->notes_idx++]);
-    if (synth->notes_idx == synth->notes_len) synth->notes_idx = 0;
-    uint16_t pwm_b = generate_pwm(synth, synth->notes[synth->notes_idx++]);
-    if (synth->notes_idx == synth->notes_len) synth->notes_idx = 0;
+    uint16_t pwm_a;
+    uint16_t pwm_b;
+    uint16_t pwm_c;
+    uint16_t pwm_d;
+    GENPWM(pwm_a);
+    GENPWM(pwm_b);
+    GENPWM(pwm_c);
+    GENPWM(pwm_d);
+    uint16_t pwm_ab = (pwm_a + pwm_b) >> 1;
+    uint16_t pwm_cd = (pwm_c + pwm_d) >> 1;
 
     synth->time++;
     // synth->time &= (1 << synth->p2_sample_rate) - 1;
 
-    return pwm_a << 8 | pwm_b;
+    return pwm_ab << 8 | pwm_cd;
 }
