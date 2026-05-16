@@ -177,7 +177,7 @@ fn genino(inFilePath: [:0]const u8) !void {
     try lzw.compress(ally, packed_midi.items, &audio_stream);
 
     const stdout = std.io.getStdOut();
-    try stdout.writer().print("#include \"pgmutils.h\"\n// clang-format off\n\n", .{});
+    try stdout.writer().print("#include \"pgmspace.h\"\n// clang-format off\n\n", .{});
     try stdout.writer().print("const unsigned int SAMPLE_RATE = {};\n", .{sample_rate});
     try stdout.writer().print("const unsigned int P2_SAMPLE_RATE = {};\n\n", .{p2_sample_rate});
     try stdout.writer().print("PGM_DEF(uint8_t, audio_data,\n    ", .{});

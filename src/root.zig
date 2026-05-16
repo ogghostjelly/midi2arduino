@@ -24,9 +24,9 @@ pub fn calculateFrequencyTable() [128]u16 {
     return table;
 }
 
-pub fn calculateSinTable() [128]u8 {
-    var table: [128]u8 = undefined;
-    for (0..128) |i| {
+pub fn calculateSinTable() [256]u8 {
+    var table: [256]u8 = undefined;
+    for (0..256) |i| {
         const t = @as(f64, @floatFromInt(i)) / 256 * std.math.tau;
         const value = (std.math.sin(t) + 1) / 2 * 255;
         const value_int: u8 = @intFromFloat(std.math.round(value));

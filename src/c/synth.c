@@ -31,8 +31,7 @@ uint8_t generate_pwm(synth_t *synth, uint8_t key) {
     uint32_t ph = (uint32_t)freq * synth->time * 255;
     //  divide by `2**p2_sample_rate` and then `% 255`
     uint8_t phase = (ph >> synth->p2_sample_rate) & 0xff;
-    uint8_t value = pgm_read_byte((void *)&synth->sin_table[phase & ~(1 << 7)]);
-    if ((phase & 1 << 7) != 0) value = 128 - (value - 128);
+    uint8_t value = pgm_read_byte((void *)&synth->sin_table[phase]);
     return value;
 }
 
