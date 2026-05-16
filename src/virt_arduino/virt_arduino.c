@@ -1,4 +1,3 @@
-#include "../c/pgmspace.h"
 #include "test_pgmspaces.c"
 #include <assert.h>
 #include <stdint.h>
@@ -12,10 +11,14 @@
 
 void *test_pgm_ref(char *name, void *real);
 
+#include "../c/pgmspace.h"
+
 #define _BV(bit) (1 << (bit))
 #define ISR(name) void ISR_##name()
 
 #define LED_BUILTIN 13
+#define LOW 0
+#define HIGH 1
 #define OUTPUT 0x1
 #define F_CPU 16000000L
 
@@ -54,6 +57,8 @@ static uint8_t ASSR = 0;
 void pinMode(uint16_t pin, uint16_t output) {}
 void cli() {}
 void sei() {}
+void digitalWrite(uint8_t pin, uint8_t val) {}
+void delay(unsigned long ms) {}
 
 #include "../c/c.ino"
 

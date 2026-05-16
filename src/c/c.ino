@@ -21,7 +21,7 @@ synth_t synth_from_audio_data() {
 static volatile synth_t synth;
 
 ISR(TIMER1_COMPA_vect) {
-    uint16_t sample = synth_next(&synth);
+    uint16_t sample = synth_next((synth_t *)&synth);
     OCR2A = sample >> 8;
     OCR2B = sample & 0xff;
 }

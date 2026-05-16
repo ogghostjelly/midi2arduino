@@ -28,7 +28,8 @@ pub fn calculateSinTable() [256]u8 {
     var table: [256]u8 = undefined;
     for (0..256) |i| {
         const t = @as(f64, @floatFromInt(i)) / 256 * std.math.tau;
-        const value = (std.math.sin(t) + 1) / 2 * 255;
+        const s = (2.0 / std.math.pi) * std.math.asin(std.math.sin(t));
+        const value = (s + 1) / 2 * 255;
         const value_int: u8 = @intFromFloat(std.math.round(value));
         table[i] = value_int;
     }
@@ -38,7 +39,7 @@ pub fn calculateSinTable() [256]u8 {
 test "virt arduino" {
     var tmpdir = std.testing.tmpDir(.{});
     defer tmpdir.cleanup();
-    
+
     const file = try tmpdir.dir.createFile("virt.wav", .{});
     defer file.close();
 
@@ -121,7 +122,7 @@ test "synth simple" {
 
     const p2_sample_rate: u8 = 13;
     const sample_rate: u16 = 1 << p2_sample_rate;
-    
+
     // play C
     try in.writer().writeAll(&[_]u8{ 1 << 7, 1 << 7 | 48 }); // C
     // for 5 seconds
