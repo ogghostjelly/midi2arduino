@@ -1,5 +1,6 @@
 #include "synth.h"
 #include "lzw_decomp.h"
+#include "pgmspace.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -7,14 +8,12 @@
 #include <stdio.h>
 #include <string.h>
 
-synth_t synth_create(readfn(read),
-                     lzw_slice_t data,
+synth_t synth_create(lzw_slice_t data,
                      uint8_t p2_sample_rate,
                      uint16_t *frequency_table,
                      uint8_t *sin_table) {
     synth_t synth;
-    synth.read = read;
-    synth.it = lzw_iter_create(read, data);
+    synth.it = lzw_iter_create(data);
     synth.frequency_table = frequency_table;
     synth.sin_table = sin_table;
     synth.time = 0;
@@ -28,13 +27,11 @@ bool synth_cont(synth_t *synth) {
 }
 
 uint8_t generate_pwm(synth_t *synth, uint8_t key) {
-    void *p = &synth->frequency_table[key];
-    uint16_t freq = (uint16_t)synth->read(p) | (uint16_t)synth->read(p + 1)
-                                                   << 8;
+    uint16_t freq = pgm_read_word(&synth->frequency_table[key]);
     uint32_t ph = (uint32_t)freq * synth->time * 255;
     //  divide by `2**p2_sample_rate` and then `% 255`
     uint8_t phase = (ph >> synth->p2_sample_rate) & 0xff;
-    uint8_t value = synth->read((void *)&synth->sin_table[phase & ~(1 << 7)]);
+    uint8_t value = pgm_read_byte((void *)&synth->sin_table[phase & ~(1 << 7)]);
     if ((phase & 1 << 7) != 0) value = 128 - (value - 128);
     return value;
 }

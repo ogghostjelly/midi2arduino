@@ -5,8 +5,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define readfn(name) uint8_t (*name)(void *)
-
 /// An 8-bit slice type.
 typedef struct LZWSlice {
     size_t len;
@@ -29,15 +27,12 @@ typedef struct LZWDecompress {
     lzw_slice_t data;
     // Cursor index into data
     size_t idx;
-    // Function callback to read data.
-    // Set to `pgm_read_byte` on arduino and uses a fake pgm when testing.
-    readfn(read);
     // Table of pattern codes to patterns
     lzw_pattern_table_t table;
 } lzw_decompress_t;
 
 /// Create an LZW decompresser object.
-lzw_decompress_t lzw_create(readfn(read), lzw_slice_t data);
+lzw_decompress_t lzw_create(lzw_slice_t data);
 
 /// Read the pattern table.
 void lzw_read_table(lzw_decompress_t *d);
@@ -57,7 +52,7 @@ typedef struct LZWByteIter {
 } lzw_byte_iter_t;
 
 /// Create an LZW byte iterator object.
-lzw_byte_iter_t lzw_iter_create(readfn(read), lzw_slice_t data);
+lzw_byte_iter_t lzw_iter_create(lzw_slice_t data);
 
 /// Get the next byte in the data stream.
 uint8_t lzw_iter_next(lzw_byte_iter_t *it);

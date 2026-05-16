@@ -6,7 +6,6 @@
 #include <stdio.h>
 
 typedef struct Synth {
-    readfn(read);
     lzw_byte_iter_t it;
     uint16_t *frequency_table;
     uint8_t *sin_table;
@@ -18,8 +17,7 @@ typedef struct Synth {
     uint8_t notes_idx;
 } synth_t;
 
-synth_t synth_create(readfn(read),
-                     lzw_slice_t data,
+synth_t synth_create(lzw_slice_t data,
                      uint8_t p2_sample_rate,
                      uint16_t *frequency_table,
                      uint8_t *sin_table);

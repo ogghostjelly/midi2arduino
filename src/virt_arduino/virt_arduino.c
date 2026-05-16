@@ -1,4 +1,5 @@
-#include "pgm_spaces.c"
+#include "../c/pgmspace.h"
+#include "test_pgmspaces.c"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -9,16 +10,7 @@
     ((typeof(&fake_##name[0]))test_pgm_ref(#name, (void *)&fake_##name[0]))
 #define PGM_SIZEOF(name) (sizeof(fake_##name))
 
-static test_pgm_list_t test_pgm_list = {0xffffffff00000000, 0, 0, NULL};
-
-void *test_pgm_ref(char *name, void *real) {
-    test_pgm_t *pgm_ptr = test_pgm_list_findname(&test_pgm_list, name);
-    if (pgm_ptr != NULL) {
-        return (void *)pgm_ptr->fake;
-    } else {
-        return (void *)test_pgm_list_push(&test_pgm_list, name, real)->fake;
-    }
-}
+void *test_pgm_ref(char *name, void *real);
 
 #define _BV(bit) (1 << (bit))
 #define ISR(name) void ISR_##name()
@@ -59,12 +51,22 @@ static uint8_t OCR2B = 0;
 static uint8_t TIMSK1 = 0;
 static uint8_t ASSR = 0;
 
-uint8_t pgm_read_byte(const void *addr);
 void pinMode(uint16_t pin, uint16_t output) {}
 void cli() {}
 void sei() {}
 
 #include "../c/c.ino"
+
+static test_pgm_list_t test_pgm_list = {0xffffffff00000000, 0, 0, NULL};
+
+void *test_pgm_ref(char *name, void *real) {
+    test_pgm_t *pgm_ptr = test_pgm_list_findname(&test_pgm_list, name);
+    if (pgm_ptr != NULL) {
+        return (void *)pgm_ptr->fake;
+    } else {
+        return (void *)test_pgm_list_push(&test_pgm_list, name, real)->fake;
+    }
+}
 
 uint8_t test_getOCR2A() { return OCR2A; }
 uint8_t test_getOCR2B() { return OCR2B; }
@@ -107,4 +109,27 @@ uint8_t pgm_read_byte(const void *addr) {
                "Invalid read. PGM address does not exist or is out-of-bounds.");
     }
     return *(uint8_t *)((size_t)addr - pgm->fake + pgm->real);
+}
+
+uint16_t pgm_read_word(const void *addr) {
+    return (uint16_t)pgm_read_byte(addr + 0) | (uint16_t)pgm_read_byte(addr + 1)
+                                                   << 8;
+}
+
+uint32_t pgm_read_dword(const void *addr) {
+    return (uint32_t)pgm_read_byte(addr + 0) << 0 |
+           (uint32_t)pgm_read_byte(addr + 1) << 8 |
+           (uint32_t)pgm_read_byte(addr + 2) << 16 |
+           (uint32_t)pgm_read_byte(addr + 3) << 24;
+}
+
+uint64_t pgm_read_qword(const void *addr) {
+    return (uint64_t)pgm_read_byte(addr + 0) << 0 |
+           (uint64_t)pgm_read_byte(addr + 1) << 8 |
+           (uint64_t)pgm_read_byte(addr + 2) << 16 |
+           (uint64_t)pgm_read_byte(addr + 3) << 24 |
+           (uint64_t)pgm_read_byte(addr + 4) << 32 |
+           (uint64_t)pgm_read_byte(addr + 5) << 40 |
+           (uint64_t)pgm_read_byte(addr + 6) << 48 |
+           (uint64_t)pgm_read_byte(addr + 7) << 56;
 }

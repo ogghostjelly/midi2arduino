@@ -1,17 +1,16 @@
 #include "data.h"
 #include "lzw_decomp.h"
-#include "pgmutils.h"
+#include "pgmspace.h"
 #include "synth.h"
 
 const int SPEAKER_PIN_A = 11;
 const int SPEAKER_PIN_B = 3;
 
-uint8_t pgm_read(void *addr) { return pgm_read_byte(addr); }
 synth_t synth_from_audio_data() {
     lzw_slice_t data =
         lzw_slice_create(PGM_SIZEOF(audio_data), (void *)PGM_PTR(audio_data));
-    return synth_create(pgm_read, data, P2_SAMPLE_RATE,
-                        PGM_PTR(frequency_table), PGM_PTR(sin_table));
+    return synth_create(data, P2_SAMPLE_RATE, PGM_PTR(frequency_table),
+                        PGM_PTR(sin_table));
 }
 
 static volatile synth_t synth;
